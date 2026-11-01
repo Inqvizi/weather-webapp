@@ -213,7 +213,7 @@ export class WeatherMapComponent implements OnInit, OnChanges, OnDestroy {
     const lat = this.currentWeather?.latitude ?? 50.4501;
     const lon = this.currentWeather?.longitude ?? 30.5234;
     const cityName = this.currentWeather?.cityName ?? 'Kyiv';
-    const temp = this.currentWeather?.temperature != null ? `${Math.round(this.currentWeather.temperature)}°` : '';
+    const temp = this.currentWeather?.temperature != null ? `${this.settingsService.formatTemp(this.currentWeather.temperature)}°` : '';
     const desc = this.currentWeather?.description ?? '';
 
     const markerHtml = `
