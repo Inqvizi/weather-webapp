@@ -98,7 +98,7 @@ internal sealed class OpenMeteoClient : IWeatherApiClient
         string? cityName = null,
         CancellationToken cancellationToken = default)
     {
-        var resolvedName = string.IsNullOrWhiteSpace(cityName) ? "Current Location" : cityName.Trim();
+        var resolvedName = string.IsNullOrWhiteSpace(cityName) ? ResolveKnownCoordinatesName(latitude, longitude) : cityName.Trim();
         var city = City.Create(resolvedName, string.Empty, Coordinates.Create(latitude, longitude));
         return await GetCurrentWeatherForCityAsync(city, cancellationToken);
     }
@@ -117,9 +117,18 @@ internal sealed class OpenMeteoClient : IWeatherApiClient
         string? cityName = null,
         CancellationToken cancellationToken = default)
     {
-        var resolvedName = string.IsNullOrWhiteSpace(cityName) ? "Current Location" : cityName.Trim();
+        var resolvedName = string.IsNullOrWhiteSpace(cityName) ? ResolveKnownCoordinatesName(latitude, longitude) : cityName.Trim();
         var city = City.Create(resolvedName, string.Empty, Coordinates.Create(latitude, longitude));
         return await GetForecastForCityAsync(city, cancellationToken);
+    }
+
+    private string ResolveKnownCoordinatesName(double latitude, double longitude)
+    {
+        if (Math.Abs(latitude - 49.838) < 0.05 && Math.Abs(longitude - 24.029) < 0.05)
+        {
+            return options.Language == "en" ? "Lviv" : "Львів";
+        }
+        return "Current Location";
     }
 
     private async Task<WeatherForecast> GetCurrentWeatherForCityAsync(

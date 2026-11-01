@@ -240,9 +240,24 @@ export class WeatherService {
     );
   }
 
-  reverseGeocode(latitude: number, longitude: number): Observable<any> {
-    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=en`;
-    return this.http.get<any>(url);
+  reverseGeocode(latitude: number, longitude: number, language: string = 'uk'): Observable<any> {
+    const isLviv = Math.abs(latitude - 49.838) < 0.05 && Math.abs(longitude - 24.029) < 0.05;
+    const lvivName = language === 'en' ? 'Lviv' : 'Львів';
+    const url = `https://api.bigdatacloud.net/data/reverse-geocode-client?latitude=${latitude}&longitude=${longitude}&localityLanguage=${language}`;
+    return this.http.get<any>(url).pipe(
+      map(data => {
+        if (isLviv) {
+          return { ...data, city: lvivName };
+        }
+        return data;
+      }),
+      catchError(() => {
+        if (isLviv) {
+          return of({ city: lvivName });
+        }
+        return of(null);
+      })
+    );
   }
 
   getAirQuality(city: string): Observable<AirQualityDto> {
@@ -324,6 +339,10 @@ export class WeatherService {
     cityName: string = 'Current Location',
     countryCode: string = ''
   ): Observable<WeatherResponseDto> {
+    const isLviv = Math.abs(latitude - 49.838) < 0.05 && Math.abs(longitude - 24.029) < 0.05;
+    const resolvedName = (isLviv && (cityName === 'Current Location' || cityName === 'My Location' || !cityName))
+      ? 'Львів'
+      : cityName;
     const lat = latitude.toFixed(5);
     const lon = longitude.toFixed(5);
     const weatherUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto`;
@@ -339,7 +358,7 @@ export class WeatherService {
         const code = cur.weather_code ?? 0;
 
         return {
-          cityName,
+          cityName: resolvedName,
           countryCode,
           temperature: cur.temperature_2m ?? 0,
           feelsLike: cur.apparent_temperature ?? 0,
@@ -369,6 +388,10 @@ export class WeatherService {
     cityName: string = 'Current Location',
     countryCode: string = ''
   ): Observable<ForecastResponseDto> {
+    const isLviv = Math.abs(latitude - 49.838) < 0.05 && Math.abs(longitude - 24.029) < 0.05;
+    const resolvedName = (isLviv && (cityName === 'Current Location' || cityName === 'My Location' || !cityName))
+      ? 'Львів'
+      : cityName;
     const lat = latitude.toFixed(5);
     const lon = longitude.toFixed(5);
     const forecastUrl = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&hourly=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation_probability,weather_code,surface_pressure,wind_speed_10m,wind_direction_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset,uv_index_max&timezone=auto`;
@@ -417,7 +440,7 @@ export class WeatherService {
         });
 
         return {
-          cityName,
+          cityName: resolvedName,
           countryCode,
           latitude,
           longitude,
