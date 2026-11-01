@@ -18,11 +18,14 @@ builder.Services.AddInfrastructure(builder.Configuration);
 builder.Services.AddScoped<IWeatherService, WeatherService>();
 builder.Services.AddScoped<CityNameValidator>();
 
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
+    ?? new[] { "http://localhost:4200", "https://weather-webapp-sooty.vercel.app" };
+
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("AllowAngular", policy =>
     {
-        policy.SetIsOriginAllowed(_ => true)
+        policy.WithOrigins(allowedOrigins)
             .AllowAnyHeader()
             .AllowAnyMethod();
     });
