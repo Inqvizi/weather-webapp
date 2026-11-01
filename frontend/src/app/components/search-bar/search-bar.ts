@@ -5,6 +5,7 @@ import { debounceTime, distinctUntilChanged, switchMap, catchError } from 'rxjs/
 import { of } from 'rxjs';
 import { WeatherService, CitySearchResultDto } from '../../services/weather.service';
 import { TranslationService } from '../../services/translation.service';
+import { SettingsService } from '../../services/settings.service';
 import { TranslatePipe } from '../../pipes/translate.pipe';
 
 const HISTORY_STORAGE_KEY = 'weather_search_history';
@@ -22,6 +23,7 @@ export class SearchBar implements OnInit {
 
   private weatherService = inject(WeatherService);
   translationService = inject(TranslationService);
+  private settingsService = inject(SettingsService);
   private elementRef = inject(ElementRef);
   private searchSubject = new Subject<string>();
 
@@ -31,6 +33,7 @@ export class SearchBar implements OnInit {
   isLocating = signal<boolean>(false);
   isFocused = signal<boolean>(false);
   inputValue = signal<string>('');
+  geoError = signal<string | null>(null);
 
   ngOnInit(): void {
     this.loadHistory();
@@ -60,13 +63,21 @@ export class SearchBar implements OnInit {
   loadHistory(): void {
     try {
       const stored = localStorage.getItem(HISTORY_STORAGE_KEY);
-      if (stored) {
+      if (stored !== null) {
         const parsed = JSON.parse(stored);
         if (Array.isArray(parsed)) {
-          this.searchHistory.set(parsed.slice(0, 5));
+          this.searchHistory.set(parsed.filter(c => typeof c === 'string').slice(0, 5));
+        } else {
+          try {
+            localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([]));
+          } catch {}
+          this.searchHistory.set([]);
         }
       }
     } catch {
+      try {
+        localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify([]));
+      } catch {}
       this.searchHistory.set([]);
     }
   }
@@ -130,6 +141,7 @@ export class SearchBar implements OnInit {
   }
 
   locateMe(): void {
+    this.geoError.set(null);
     if (!navigator.geolocation) {
       alert('Geolocation is not supported by your browser.');
       return;
@@ -142,7 +154,8 @@ export class SearchBar implements OnInit {
         const lat = position.coords.latitude;
         const lon = position.coords.longitude;
 
-        this.weatherService.reverseGeocode(lat, lon).pipe(
+        const lang = this.translationService.currentLanguage();
+        this.weatherService.reverseGeocode(lat, lon, lang).pipe(
           catchError(() => of(null))
         ).subscribe({
           next: (geoData) => {
@@ -164,9 +177,22 @@ export class SearchBar implements OnInit {
       (error) => {
         this.isLocating.set(false);
         console.warn('Geolocation error:', error);
-        alert('Could not detect your location. Please check browser permissions or search by city name.');
+        let msg = '';
+        if (error.code === error.PERMISSION_DENIED) {
+          msg = this.translationService.t('search.locationDenied');
+          const defaultCity = this.settingsService.settings().defaultCity || 'Lviv';
+          this.search.emit(defaultCity);
+        } else if (error.code === error.TIMEOUT) {
+          msg = this.translationService.t('search.locationTimeout');
+        } else {
+          msg = this.translationService.t('search.locationNotFound');
+        }
+        this.geoError.set(msg);
+        if (typeof window !== 'undefined' && window.alert) {
+          try { window.alert(msg); } catch {}
+        }
       },
-      { timeout: 10000, enableHighAccuracy: false }
+      { timeout: 5000, enableHighAccuracy: false }
     );
   }
 

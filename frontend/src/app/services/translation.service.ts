@@ -24,6 +24,7 @@ const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
       locateMeTitle: 'Use current location',
       locationDenied: 'Location access was denied or is unavailable.',
       locationNotFound: 'Could not determine location.',
+      locationTimeout: 'Geolocation request timed out. Please try again.',
     },
     weather: {
       feelsLike: 'Feels like',
@@ -178,6 +179,7 @@ const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
       locateMeTitle: 'Використати поточну геолокацію',
       locationDenied: 'Доступ до геолокації заборонено або недоступний.',
       locationNotFound: 'Не вдалося визначити місцезнаходження.',
+      locationTimeout: 'Час очікування геолокації вичерпано. Будь ласка, спробуйте ще раз.',
     },
     weather: {
       feelsLike: 'Відчувається як',

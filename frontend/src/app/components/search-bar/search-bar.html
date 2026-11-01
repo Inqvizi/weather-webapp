@@ -85,6 +85,19 @@
     }
   </div>
 
+    <!-- Geolocation Error Banner -->
+    @if (geoError()) {
+      <div id="geolocation-error" role="alert" class="absolute left-0 right-0 top-full mt-2 bg-rose-950/95 border border-rose-500/50 text-rose-200 px-4 py-2.5 rounded-2xl shadow-xl z-50 text-xs sm:text-sm flex items-center justify-between animate-slide-up">
+        <div class="flex items-center gap-2">
+          <i class="bi bi-exclamation-circle-fill text-rose-400"></i>
+          <span>{{ geoError() }}</span>
+        </div>
+        <button type="button" (click)="geoError.set(null)" class="text-rose-400 hover:text-white p-1 rounded-full cursor-pointer" aria-label="Close">
+          <i class="bi bi-x text-base"></i>
+        </button>
+      </div>
+    }
+
   <!-- Geolocation Button -->
   <button
     type="button"
