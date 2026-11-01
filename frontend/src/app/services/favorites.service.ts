@@ -24,11 +24,18 @@ export class FavoritesService {
             localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
             return [];
           }
-          return parsed;
+          return parsed.filter(item => typeof item === 'string' && item.trim().length > 0);
+        } else {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+          } catch {}
+          return [];
         }
       }
     } catch {
-      // ignore
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify([]));
+      } catch {}
     }
     return [];
   }

@@ -43,10 +43,28 @@ export class SettingsService {
     try {
       const stored = localStorage.getItem(STORAGE_KEY);
       if (stored) {
-        return { ...DEFAULT_SETTINGS, ...JSON.parse(stored) };
+        const parsed = JSON.parse(stored);
+        if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+          return {
+            temperatureUnit: (parsed.temperatureUnit === 'celsius' || parsed.temperatureUnit === 'fahrenheit') ? parsed.temperatureUnit : DEFAULT_SETTINGS.temperatureUnit,
+            windSpeedUnit: (parsed.windSpeedUnit === 'kmh' || parsed.windSpeedUnit === 'ms' || parsed.windSpeedUnit === 'mph') ? parsed.windSpeedUnit : DEFAULT_SETTINGS.windSpeedUnit,
+            pressureUnit: (parsed.pressureUnit === 'hPa' || parsed.pressureUnit === 'mmHg') ? parsed.pressureUnit : DEFAULT_SETTINGS.pressureUnit,
+            timeFormat: (parsed.timeFormat === '24h' || parsed.timeFormat === '12h') ? parsed.timeFormat : DEFAULT_SETTINGS.timeFormat,
+            defaultCity: (typeof parsed.defaultCity === 'string' && parsed.defaultCity.trim().length > 0) ? parsed.defaultCity.trim() : DEFAULT_SETTINGS.defaultCity,
+            theme: (parsed.theme === 'dark' || parsed.theme === 'light') ? parsed.theme : DEFAULT_SETTINGS.theme,
+            language: (parsed.language === 'en' || parsed.language === 'uk') ? parsed.language : DEFAULT_SETTINGS.language,
+          };
+        } else {
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SETTINGS));
+          } catch {}
+          return { ...DEFAULT_SETTINGS };
+        }
       }
     } catch {
-      // ignore JSON parse or localStorage security errors
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(DEFAULT_SETTINGS));
+      } catch {}
     }
     return { ...DEFAULT_SETTINGS };
   }
