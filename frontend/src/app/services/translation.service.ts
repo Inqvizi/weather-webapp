@@ -64,6 +64,10 @@ const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
     },
     cities: {
       title: 'Favorite Cities',
+      subtitle: 'Manage your saved cities and check their live weather conditions',
+      loading: 'Loading weather...',
+      noData: 'No data',
+      loadError: 'Could not load weather',
       savedCount: 'saved',
       searchPlaceholder: 'Search for a city to add to favorites...',
       emptyTitle: 'No Favorite Cities Yet',
@@ -219,6 +223,10 @@ const TRANSLATIONS: Record<AppLanguage, TranslationDictionary> = {
     },
     cities: {
       title: 'Збережені міста',
+      subtitle: 'Керуйте збереженими містами та переглядайте актуальну погоду',
+      loading: 'Завантаження погоди...',
+      noData: 'Немає даних',
+      loadError: 'Не вдалося завантажити погоду',
       savedCount: 'збережено',
       searchPlaceholder: 'Шукайте місто для додавання...',
       emptyTitle: 'Немає збережених міст',

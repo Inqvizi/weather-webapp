@@ -59,7 +59,7 @@ export class CitiesComponent implements OnInit {
           if (weather) {
             current[index] = { name: city, weather, isLoading: false };
           } else {
-            current[index] = { name: city, isLoading: false, error: 'Could not load' };
+            current[index] = { name: city, isLoading: false, error: 'cities.loadError' };
           }
           this.cityCards.set(current);
         }
