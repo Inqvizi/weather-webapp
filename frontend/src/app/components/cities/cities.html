@@ -5,9 +5,9 @@
       <div>
         <h2 class="text-2xl font-bold text-white flex items-center gap-2">
           <i class="bi bi-star-fill text-yellow-400 text-xl"></i>
-          Favorite Cities
+          {{ 'cities.title' | translate }}
         </h2>
-        <p class="text-sm text-gray-400 mt-1">Manage your saved cities and check their live weather conditions</p>
+        <p class="text-sm text-gray-400 mt-1">{{ 'cities.subtitle' | translate }}</p>
       </div>
 
       <span class="text-xs font-semibold px-3 py-1 rounded-full bg-blue-500/20 text-blue-400 border border-blue-500/30">
@@ -77,7 +77,7 @@
                 }
               </div>
               <p class="text-xs text-gray-400 capitalize mt-0.5">
-                {{ card.weather?.description || (card.isLoading ? 'Loading weather...' : 'No data') }}
+                {{ card.weather?.description || ((card.isLoading ? 'cities.loading' : 'cities.noData') | translate) }}
               </p>
             </div>
 
@@ -125,7 +125,7 @@
             </div>
           } @else {
             <div class="py-4 text-center text-xs text-rose-400">
-              {{ card.error || 'Failed to load weather' }}
+              {{ (card.error || 'cities.loadError') | translate }}
             </div>
           }
         </div>
